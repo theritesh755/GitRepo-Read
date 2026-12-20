@@ -5,6 +5,7 @@ dotenv.config();
 import { Request,Response } from "express";
 import helmet from "helmet";
 import cors from "cors";
+import authRoute from "./routes/authRoute";
 
 const app = express();
 
@@ -14,6 +15,8 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
 dbConnect();
+
+app.use('/api/v1', authRoute);
 
 app.get("/", (req:Request, res:Response)=>{
     res.send("Server is Running");
