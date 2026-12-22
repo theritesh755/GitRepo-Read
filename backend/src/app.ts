@@ -6,6 +6,7 @@ import { Request,Response } from "express";
 import helmet from "helmet";
 import cors from "cors";
 import authRoute from "./routes/authRoute";
+import repoRoute from "./routes/repoRoute";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use(express.urlencoded({extended:true}));
 dbConnect();
 
 app.use('/api/v1', authRoute);
+app.use('/api/v1', repoRoute);
 
 app.get("/", (req:Request, res:Response)=>{
     res.send("Server is Running");
