@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import fs from "node:fs/promises";
 import { GoogleGenAI } from "@google/genai";
-
+import mongoose from "mongoose";
 
 import { cloneRepository } from "../utils/gitClone";
 import loadRepository from "../utils/loadRepo";
@@ -32,6 +32,10 @@ interface QueryServiceInput{
 
 interface GetAllResponseInput{
     userId:string
+}
+
+interface GetAllMessagesInput{
+    repoSessionId:string;
 }
 
 
@@ -378,3 +382,21 @@ export const getAllRepoSessionService = async(data: GetAllResponseInput)=>{
 
     return repoWorkspace;
 }
+
+
+export const getAllMessagesService = async (data: GetAllMessagesInput) => {
+    const { repoSessionId } = data;
+
+    if (!mongoose.Types.ObjectId.isValid(repoSessionId)) {
+        throw new AppError("Invalid Repository Session ID", 400);
+    }
+
+    const session = await RepoSession.findById(repoSessionId)
+        .populate("repoMessages");
+
+    if (!session) {
+        throw new AppError("Repo Session not found", 404);
+    }
+
+    return session.repoMessages;
+};

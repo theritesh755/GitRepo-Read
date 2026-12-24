@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import AppError from "../utils/AppError";
 import { indexingService } from "../services/repoService";
 import { apiSuccessResponse } from "../types/authType";
-import { queryService, getAllRepoSessionService } from "../services/repoService";
+import { queryService, getAllRepoSessionService, getAllMessagesService } from "../services/repoService";
 
 
 export const indexingController = async(
@@ -75,6 +75,30 @@ export const getAllRepoSessionController = async (req:Request, res:Response, nex
             message:"All Repo Session fetched Succesfully",
             data: getAllRepoSessionServiceCall
         } as apiSuccessResponse <typeof getAllRepoSessionServiceCall>);
+    }catch(error){
+        next(error);
+    }
+}
+
+
+export const getAllRepoMessagesController = async(req:Request, res:Response, next:NextFunction)=>{
+    try{
+        const {repoSessionId} = req.query;
+
+        if(!repoSessionId || typeof repoSessionId !== "string"){
+            throw new AppError("Repo Session ID is required", 400);
+        }
+
+        const messages = await getAllMessagesService({
+            repoSessionId
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "Sucessfully fetched all Repo Messages",
+            data: messages
+        }as apiSuccessResponse<typeof messages>);
+
     }catch(error){
         next(error);
     }
