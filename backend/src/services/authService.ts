@@ -56,10 +56,11 @@ export const loginService = async(data:{email:string, password:string})=>{
 
     const userDetails = user.toObject();
 
-    delete userDetails.password;
+    
+const { password: _, ...safeUserDetails } = userDetails;
 
     return{
-        ...userDetails,
+        ...safeUserDetails,
         token
     }
 
