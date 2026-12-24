@@ -1,5 +1,4 @@
 import mongoose, {Schema, Types} from "mongoose";
-import User from "./UserModel";
 
 interface repoWorkSpaceI{
     userId: Types.ObjectId,

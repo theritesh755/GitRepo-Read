@@ -15,6 +15,7 @@ import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { Pinecone } from "@pinecone-database/pinecone";
 import { PineconeStore } from "@langchain/pinecone";
 import { RepoWorkSpace } from "../models/workSpaceModel";
+import { RepoSession } from "../models/repoSession";
 
 
 interface IndexingServiceInput {
@@ -22,14 +23,6 @@ interface IndexingServiceInput {
     userId: string;
 }
 
-interface IndexingServiceResult {
-    success: boolean;
-    message: string;
-    repositoryId: string;
-    indexName: string;
-    totalDocuments: number;
-    totalChunks: number;
-}
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const PINECONE_API_KEY = process.env.PINECONE_API_KEY;
@@ -62,7 +55,7 @@ const splitter = new RecursiveCharacterTextSplitter({
 
 export const indexingService = async (
     data: IndexingServiceInput
-): Promise<IndexingServiceResult> => {
+) => {
 
     const { repolink, userId } = data;
 
@@ -75,7 +68,6 @@ export const indexingService = async (
     const workspacePath = path.resolve("workspace");
     const repoPath = path.join(workspacePath, folderName);
 
-    let indexCreated = false;
 
     try {
         console.log(`[Indexing] Starting repository indexing: ${repositoryId}`);
@@ -121,7 +113,6 @@ export const indexingService = async (
 
         // 5. Create Pinecone index
         await createPineconeIndex(folderName);
-        indexCreated = true;
 
         // 6. Get Pinecone index
         const index = pinecone.Index(folderName);
@@ -182,32 +173,36 @@ export const indexingService = async (
         });
 
         const sessionName = response.text?.trim() || "Repository Chat";
-        
 
-        // 8. Return indexing result
-        return {
-            success: true,
-            message: "Repository indexed successfully",
-            repositoryId,
-            indexName: folderName,
-            totalDocuments: documents.length,
-            totalChunks: enrichedChunks.length,
-        };
+
+        // Creating Repository Session..
+        const newRepoSession = await RepoSession.create({
+            userId,
+            repoWorkspaceId: repoWorkspaceId,
+            repoSessionName: sessionName,
+            indexName: folderName
+        });
+
+        const updatedWorkspace = await RepoWorkSpace.findByIdAndUpdate(
+            repoWorkspaceId,
+            {
+                $addToSet: { repoSessions: newRepoSession._id }
+            },
+            { new: true }
+        );
+
+        if (!updatedWorkspace) {
+            throw new AppError("Repository workspace not found", 404);
+        }
+
+        return newRepoSession;
+
+
+
 
     } catch (error: unknown) {
 
         console.error("[Indexing Error]", error);
-
-        // Remove partially created Pinecone index
-        if (indexCreated) {
-            try {
-                await pinecone.deleteIndex(folderName);
-                console.log(`[Cleanup] Deleted index: ${folderName}`);
-            } catch (cleanupError) {
-                console.error("[Cleanup Error]", cleanupError);
-            }
-        }
-
         if (error instanceof AppError) {
             throw error;
         }
@@ -234,25 +229,3 @@ export const indexingService = async (
     }
 };
 
-
-import dotenv from "dotenv";
-dotenv.config();
-
-// import { indexingService } from "../services/indexingService";
-
-async function testIndexingService() {
-    try {
-        const result = await indexingService({
-            repolink: "https://github.com/expressjs/express.git",
-            userId: "test-user-123",
-        });
-
-        console.log("INDEXING TEST SUCCESSFUL");
-        console.log(result);
-
-    } catch (error) {
-        console.error("INDEXING TEST FAILED:", error);
-    }
-}
-
-testIndexingService();
