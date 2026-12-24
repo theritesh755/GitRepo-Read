@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import AppError from "../utils/AppError";
 import { indexingService } from "../services/repoService";
 import { apiSuccessResponse } from "../types/authType";
-import { queryService } from "../services/repoService";
+import { queryService, getAllRepoSessionService, getAllMessagesService } from "../services/repoService";
 
 
 export const indexingController = async(
@@ -53,6 +53,53 @@ export const queryController = async(req:Request, res:Response, next:NextFunctio
 
     }catch(error){
         console.log("Error in Query Contoller", error);
+        next(error);
+    }
+}
+
+
+export const getAllRepoSessionController = async (req:Request, res:Response, next:NextFunction)=>{
+    try{
+         // GET requests have no body, so read userId from the auth token (if your
+        // middleware sets it) or from the query string (?userId=...)
+        const userId = (req as any).user?.userId || (typeof req.query.userId === "string" ? req.query.userId:undefined);
+
+        if(!userId){
+            throw new AppError("User id is Required", 400);
+        }
+
+        const getAllRepoSessionServiceCall = await getAllRepoSessionService({userId});
+
+        res.status(200).json({
+            success:true,
+            message:"All Repo Session fetched Succesfully",
+            data: getAllRepoSessionServiceCall
+        } as apiSuccessResponse <typeof getAllRepoSessionServiceCall>);
+    }catch(error){
+        next(error);
+    }
+}
+
+
+export const getAllRepoMessagesController = async(req:Request, res:Response, next:NextFunction)=>{
+    try{
+        const {repoSessionId} = req.query;
+
+        if(!repoSessionId || typeof repoSessionId !== "string"){
+            throw new AppError("Repo Session ID is required", 400);
+        }
+
+        const messages = await getAllMessagesService({
+            repoSessionId
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "Sucessfully fetched all Repo Messages",
+            data: messages
+        }as apiSuccessResponse<typeof messages>);
+
+    }catch(error){
         next(error);
     }
 }
