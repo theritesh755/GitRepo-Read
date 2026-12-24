@@ -22,7 +22,8 @@ export const indexingController = async(
 
         res.status(201).json({
             success:true,
-            message:"Repository cloned successfully"
+            message:"Repository cloned successfully",
+            data:indexingServiceCall
         })
     }catch(error){
         console.log(error);
