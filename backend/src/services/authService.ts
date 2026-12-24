@@ -6,6 +6,12 @@ import jwt from "jsonwebtoken";
 import dotenv from "dotenv"
 dotenv.config();
 
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+    throw new AppError("JWT_SECRET is missing", 500);
+}
+
 export const signupService = async(data:{fullname:string, email:string, password:string})=>{
     const {fullname, email, password} = data;
 
@@ -44,16 +50,17 @@ export const loginService = async(data:{email:string, password:string})=>{
 
     const token = jwt.sign(
         {userId: user._id.toString()},  
-        process.env.JWT_SECRET,
+        JWT_SECRET,
         {expiresIn:"1d"}
     )
 
     const userDetails = user.toObject();
 
-    delete userDetails.password;
+    
+const { password: _, ...safeUserDetails } = userDetails;
 
     return{
-        ...userDetails,
+        ...safeUserDetails,
         token
     }
 

@@ -116,6 +116,7 @@ export const indexingService = async (
 
         // 6. Get Pinecone index
         const index = pinecone.Index(folderName);
+        
 
         // 7. Generate embeddings and store vectors
         await PineconeStore.fromDocuments(
