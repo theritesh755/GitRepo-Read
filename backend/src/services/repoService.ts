@@ -30,6 +30,10 @@ interface QueryServiceInput{
     indexName: string;
 }
 
+interface GetAllResponseInput{
+    userId:string
+}
+
 
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
@@ -361,3 +365,16 @@ Rules:
 
     return newRepoMessage;
 };
+
+
+export const getAllRepoSessionService = async(data: GetAllResponseInput)=>{
+    const {userId} = data;
+
+    const repoWorkspace = await RepoWorkSpace.findOne({userId});
+
+    if(!repoWorkspace){
+        throw new AppError("Repository workspace not found", 404);
+    }
+
+    return repoWorkspace;
+}
