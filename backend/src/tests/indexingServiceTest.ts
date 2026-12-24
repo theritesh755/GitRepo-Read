@@ -6,7 +6,8 @@ import { indexingService } from "../services/repoService";
 async function testIndexingService() {
     try {
         const result = await indexingService({
-            repolink: "https://github.com/expressjs/express.git",
+            // repolink: "https://github.com/expressjs/express.git",
+            repolink: "https://github.com/github/gitignore.git",
             userId: "test-user-123",
         });
 

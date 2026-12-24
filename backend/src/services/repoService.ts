@@ -119,6 +119,7 @@ export const indexingService = async (
 
         // 6. Get Pinecone index
         const index = pinecone.Index(folderName);
+        
 
         // 7. Generate embeddings and store vectors
         await PineconeStore.fromDocuments(
@@ -183,24 +184,5 @@ export const indexingService = async (
 };
 
 
-import dotenv from "dotenv";
-dotenv.config();
 
-// import { indexingService } from "../services/indexingService";
 
-async function testIndexingService() {
-    try {
-        const result = await indexingService({
-            repolink: "https://github.com/expressjs/express.git",
-            userId: "test-user-123",
-        });
-
-        console.log("INDEXING TEST SUCCESSFUL");
-        console.log(result);
-
-    } catch (error) {
-        console.error("INDEXING TEST FAILED:", error);
-    }
-}
-
-testIndexingService();
