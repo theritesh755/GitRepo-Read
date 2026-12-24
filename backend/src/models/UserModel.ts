@@ -1,34 +1,33 @@
-import {time} from "console";
-import mongoose, {Document} from "mongoose";
+import mongoose, { Document } from "mongoose";
 
-export interface userI extends Document{
-    fullname: string,
-    email: string,
-    password: string
+export interface UserI extends Document {
+    fullname: string;
+    email: string;
+    password: string;
 }
 
-const userSchema = new mongoose.Schema({
-    fullname:{
+const userSchema = new mongoose.Schema<UserI>({
+    fullname: {
         type: String,
-        trim:true,
-        require:[true,"Full Name requried"]
+        trim: true,
+        required: [true, "Full Name is required"]
     },
-    email:{
-        type:String,
-        trim:true,
-        unique:true,
-        require: true,
-        lowercase:true
+    email: {
+        type: String,
+        trim: true,
+        unique: true,
+        required: [true, "Email is required"],
+        lowercase: true
     },
-    password:{
-        type:String,
-        require:true,
-        select:false
+    password: {
+        type: String,
+        required: [true, "Password is required"],
+        select: false
     }
-},{
-    timestamps:true
+}, {
+    timestamps: true
 });
 
-const User = mongoose.model("User", userSchema);
+const User = mongoose.model<UserI>("User", userSchema);
 
 export default User;
