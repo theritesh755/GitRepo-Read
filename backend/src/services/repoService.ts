@@ -3,6 +3,7 @@ import AppError from "../utils/AppError";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import fs from "node:fs/promises";
+import { GoogleGenAI } from "@google/genai";
 
 
 import { cloneRepository } from "../utils/gitClone";
@@ -13,6 +14,7 @@ import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { Pinecone } from "@pinecone-database/pinecone";
 import { PineconeStore } from "@langchain/pinecone";
+import { RepoWorkSpace } from "../models/workSpaceModel";
 
 
 interface IndexingServiceInput {
@@ -47,6 +49,10 @@ const pinecone = new Pinecone({
 const embeddings = new GoogleGenerativeAIEmbeddings({
     apiKey: GEMINI_API_KEY,
     model: "gemini-embedding-2",
+});
+
+const ai = new GoogleGenAI({
+    apiKey: GEMINI_API_KEY
 });
 
 const splitter = new RecursiveCharacterTextSplitter({
@@ -131,6 +137,52 @@ export const indexingService = async (
         );
 
         console.log(`[Indexing] Repository indexed successfully: ${repositoryId}`);
+
+
+        let repoWorkspace = await RepoWorkSpace.findOne({
+            userId
+        });
+
+        if(!repoWorkspace){
+            repoWorkspace = await RepoWorkSpace.create({
+                userId
+            });
+        }
+
+        const repoWorkspaceId = repoWorkspace._id;
+
+        const response = await ai.models.generateContent({
+            model: "gemini-3.1-flash-lite",
+            contents:[
+                {
+                    role: "user",
+                    parts:[{ text: repolink}]
+                }
+            ],
+            config: {
+               systemInstruction: `
+                    You are an AI assistant specialized in generating GitHub repository titles.
+
+                    Your task is to generate a concise, meaningful title (3-7 words)
+                    that accurately represents the repository's purpose.
+
+                    Rules:
+                    - Analyze the repository URL and available repository information.
+                    - Identify the repository's primary purpose, domain, and technology.
+                    - Generate a descriptive title, not a sentence.
+                    - Use natural English and Title Case.
+                    - Preserve important technical terms, frameworks, and technologies.
+                    - Avoid generic titles such as "GitHub Repository" or "My Project".
+                    - Do not invent features or technologies.
+                    - If repository information is insufficient, use its repository name.
+                    - Return ONLY the title.
+                    - Never include explanations, quotes, or markdown.
+`
+            }
+        });
+
+        const sessionName = response.text?.trim() || "Repository Chat";
+        
 
         // 8. Return indexing result
         return {
