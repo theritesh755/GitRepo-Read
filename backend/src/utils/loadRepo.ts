@@ -2,8 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { Document } from "@langchain/core/documents";
 import AppError from "./AppError";
-import { stat } from "node:fs";
-import { fileURLToPath } from "node:url";
+
 
 const loadRepository = async(
     directory: string
