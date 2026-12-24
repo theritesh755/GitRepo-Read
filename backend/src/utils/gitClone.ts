@@ -10,7 +10,6 @@ export const cloneRepository = async (
     folderName: string
 ): Promise<string> => {
 
-    console.log("gitClone Reached");
 
     try {
         const { stdout } = await asyncExecute(

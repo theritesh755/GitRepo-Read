@@ -2,6 +2,7 @@ import AppError from "../utils/AppError";
 
 import { randomUUID } from "node:crypto";
 import { cloneRepository } from "../utils/gitClone";
+import loadRepository from "../utils/loadRepo";
 
 interface IndexingServiceInput{
     repolink: string;
@@ -17,6 +18,9 @@ export const indexingService = async(data: IndexingServiceInput)=>{
 
     try{
         await cloneRepository(repolink, repoPath);
+
+        const documents = await loadRepository(repoPath)
+        console.log("Documents Length:", documents.length);
     }catch(error){
         console.log(error);
     }

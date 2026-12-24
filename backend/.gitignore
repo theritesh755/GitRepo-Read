@@ -19,6 +19,9 @@ build/
 *.log
 logs/
 
+#Repository folder 
+workspace/
+
 # OS files
 .DS_Store
 Thumbs.db
